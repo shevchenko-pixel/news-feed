@@ -1,0 +1,37 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Стаття</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Поділитися" (click)="share()">
+        <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
+      </ion-button>
+      <ion-button aria-label="Закладка" (click)="toggleBookmark()">
+        <ion-icon slot="icon-only" [name]="saved() ? 'bookmark' : 'bookmark-outline'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (article(); as a) { @if (a.urlToImage) {
+  <img class="cover" [src]="a.urlToImage" alt="" />
+  }
+  <div class="ion-padding">
+    <h1>{{ a.title }}</h1>
+    <ion-note>
+      {{ a.source.name }}@if (a.author) { · {{ a.author }} } · {{ a.publishedAt | date: 'dd.MM.yyyy HH:mm' }}
+    </ion-note>
+    @if (a.description && a.description !== body()) {
+    <p class="lead">{{ a.description }}</p>
+    }
+    <p>{{ body() }}</p>
+    <ion-button expand="block" (click)="openFull()">
+      <ion-icon slot="start" name="open-outline"></ion-icon>
+      Читати повну статтю
+    </ion-button>
+  </div>
+  }
+</ion-content>

@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Стрічка новин</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Закладки" (click)="go('/bookmarks')">
+        <ion-icon slot="icon-only" name="bookmarks-outline"></ion-icon>
+      </ion-button>
+      <ion-button aria-label="Налаштування" (click)="go('/settings')">
+        <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Пошук у новинах"
+      [debounce]="600"
+      (ionInput)="onSearch($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment scrollable [value]="category()" (ionChange)="onCategoryChange($event.detail.value)">
+      @for (c of categories; track c.id) {
+      <ion-segment-button [value]="c.id">
+        <ion-label>{{ c.label }}</ion-label>
+      </ion-segment-button>
+      }
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (!network.online()) {
+  <div class="banner">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    Немає з’єднання{{ fromCache() ? '. Показано збережені новини' : '' }}
+  </div>
+  } @if (loading()) {
+  <div class="center"><ion-spinner></ion-spinner></div>
+  } @else if (error()) {
+  <div class="center message">
+    <p>{{ error()?.message }}</p>
+    @switch (error()?.kind) { @case ('no-key') {
+    <ion-button (click)="go('/settings')">Вказати API-ключ</ion-button>
+    } @case ('invalid-key') {
+    <ion-button (click)="go('/settings')">Змінити API-ключ</ion-button>
+    } @default {
+    <ion-button (click)="load(true)">Спробувати ще раз</ion-button>
+    } }
+  </div>
+  } @else if (articles().length === 0) {
+  <div class="center message"><p>Нічого не знайдено</p></div>
+  } @else {
+  <ion-list>
+    @for (a of articles(); track a.url) {
+    <ion-item button detail="false" (click)="open(a)">
+      @if (a.urlToImage) {
+      <ion-thumbnail slot="start">
+        <img [src]="a.urlToImage" alt="" loading="lazy" />
+      </ion-thumbnail>
+      }
+      <ion-label class="ion-text-wrap">
+        <h2>{{ a.title }}</h2>
+        <ion-note>{{ a.source.name }} · {{ a.publishedAt | date: 'dd.MM.yyyy HH:mm' }}</ion-note>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  <ion-infinite-scroll (ionInfinite)="loadMore($event)" [disabled]="!hasMore()">
+    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+  }
+</ion-content>
